@@ -28,7 +28,7 @@ Optional arguments:
     --ploidy                <float>     tumor ploidy
     --tmb                   <float>     tumor mutational burden
     --wgd                   <boolean>   specify the occurence of whole genome duplication
-    --disable_matchmaking   <boolean>   remove patient-to-cell line matchmaking from report
+    --disable_matchmaking   <boolean>   deprecated and ignored; matchmaking has moved to vanallenlab/moalmanac-matchmaking
     --description           <string>    description of patient
     --output-directory      <string>    specify location of produced outputs
     --preclinical-dbs       <string>    path to preclinical-databases.ini file
@@ -66,7 +66,7 @@ MOAlmanac can be customized by modifying the [config.ini](config.ini) file and c
 
 ### config.ini
 The configuration file [config.ini](config.ini) lets users change settings, thresholds, and input string values. The file contains the following sections,
-- `function_toggle` allows users to enable or disable the [actionability report](../docs/description-of-outputs.md#report), [model_similarity](../docs/description-of-outputs.md#profile-to-cell-line-matchmaking), [mutational signature](../docs/description-of-outputs.md#mutational-signatures), and [preclinical efficacy](../docs/description-of-outputs.md#preclinical-efficacy) functions.
+- `function_toggle` allows users to enable or disable the [actionability report](../docs/description-of-outputs.md#report), [mutational signature](../docs/description-of-outputs.md#mutational-signatures), and [preclinical efficacy](../docs/description-of-outputs.md#preclinical-efficacy) functions.
 - `versions` are string inputs to describe the MOAlmanac algorithm and database versions
 - `exac` allows users to specify a threshold for [Allele frequency in ExAC](https://gnomad.broadinstitute.org/help/faf) to identify common variants
 - `fusion` allows users to specify the minimum spanning fragments required for fusions
@@ -86,7 +86,7 @@ Other sections in this configuration file are used internally to MOAlmanac for p
 The configuration file [annotation-databases.ini](annotation-databases.ini) lets users change paths to datasources being used to annotate genomic variants within the algorithm. This file contains a single `databases` section, with either a relative or absolute path being set to the `root` variable. By default, this points to the [datasources/](../datasources/) folder in the root directory of this repository.
 
 ### preclinical-databases.ini
-Similar to `annotation-databases.ini`, the configuration file [preclinical-databases.ini](preclinical-databases.ini) lets users change paths to datasources being used to for preclinical comparison functions,  [model_similarity](../docs/description-of-outputs.md#profile-to-cell-line-matchmaking) and [preclinical efficacy](../docs/description-of-outputs.md#preclinical-efficacy).
+Similar to `annotation-databases.ini`, the configuration file [preclinical-databases.ini](preclinical-databases.ini) lets users change paths to datasources being used for the [preclinical efficacy](../docs/description-of-outputs.md#preclinical-efficacy) function.
 
 ## Citation
 If you find this tool or any code herein useful, please cite:

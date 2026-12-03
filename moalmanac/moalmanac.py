@@ -10,7 +10,6 @@ import evaluator
 import features
 import investigator
 import logger
-import matchmaker
 import ontologymapper
 import reporter
 import writer
@@ -28,7 +27,6 @@ fusion_handle = "fusion_handle"
 germline_handle = "germline_handle"
 mutational_signatures_path = "mutational_signatures_path"
 validation_handle = "validation_handle"
-disable_matchmaking = "disable_matchmaking"
 
 snv_input = "snv_input"
 indel_input = "indel_input"
@@ -932,101 +930,49 @@ def main(patient, inputs, output_folder, config, dbs, dbs_preclinical=None):
         "calculate_preclinical_efficacy",
     )
 
-    # The input argument --disable_matchmaking will be removed in the next non-backwards compatible release
-    model_similarity_on = (
-        function_toggle.getboolean("calculate_model_similarity")
-        and not inputs[disable_matchmaking]
-    )
-    similarity_results = matchmaker.Matchmaker.create_empty_output()
-    similarity_summary = {}
-
     logger.Messages.header(label="Performing comparisons to preclinical models")
     if dbs_preclinical is not None:
-        if preclinical_efficacy_on or model_similarity_on:
+        if preclinical_efficacy_on:
             logger.Messages.general(message="Importing preclinical databases")
             dbs_preclinical = datasources.Preclinical.import_dbs(dbs_preclinical)
             logger.Messages.general(message="Importing preclinical databases complete")
-            cell_lines_dictionary = dbs_preclinical["dictionary"]
-            if preclinical_efficacy_on:
-                logger.Messages.general(
-                    message="Calculate preclinical efficacy of clinically relevant relationships enabled, processing...",
-                )
-                plot_preclinical = function_toggle.getboolean("generate_figures")
-                efficacy_results = process_preclinical_efficacy(
-                    dbs=dbs_preclinical,
-                    dataframe=actionable,
-                    folder=output_folder,
-                    label=string_id,
-                    config=config,
-                    plot=plot_preclinical,
-                )
-                efficacy_dictionary = efficacy_results[0]
-                efficacy_summary = efficacy_results[1]
-                logger.Messages.general(
-                    message=f"...complete. Successfully calculated: {efficacy_summary.shape[0]} relationships",
-                )
+            logger.Messages.general(
+                message="Calculate preclinical efficacy of clinically relevant relationships enabled, processing...",
+            )
+            plot_preclinical = function_toggle.getboolean("generate_figures")
+            efficacy_results = process_preclinical_efficacy(
+                dbs=dbs_preclinical,
+                dataframe=actionable,
+                folder=output_folder,
+                label=string_id,
+                config=config,
+                plot=plot_preclinical,
+            )
+            efficacy_dictionary = efficacy_results[0]
+            efficacy_summary = efficacy_results[1]
+            logger.Messages.general(
+                message=f"...complete. Successfully calculated: {efficacy_summary.shape[0]} relationships",
+            )
 
-                logger.Messages.general(
-                    message="Annotating clinically relevant findings with preclinical efficacy calculations...",
-                )
-                actionable = annotator.PreclinicalEfficacy.annotate(
-                    actionable,
-                    efficacy_summary,
-                    efficacy_dictionary,
-                    append_lookup=function_toggle.getboolean(
-                        "include_preclinical_efficacy_in_actionability_report",
-                    ),
-                )
-                logger.Messages.general(message="...annotation complete.")
-                logger.Messages.general(
-                    message="Calculating preclinical efficacy of clinically relevant relationships complete.",
-                    add_line_break=True,
-                )
-            else:
-                logger.Messages.general(
-                    "Calculate preclinical efficacy of clinically relevant relationships disabled, skipping...",
-                    add_line_break=True,
-                )
-
-            cgc_empty = datasources.CancerGeneCensus.check_if_empty(dbs=dbs)
-            if model_similarity_on and not cgc_empty:
-                logger.Messages.general(
-                    message="Performing genomic similarity to cancer cell lines enabled, processing...",
-                )
-                similarity_results = matchmaker.Matchmaker.compare(
-                    dbs=dbs,
-                    dbs_preclinical=dbs_preclinical,
-                    somatic=evaluated_somatic,
-                    case_sample_id=string_id,
-                    config=config,
-                )
-                logger.Messages.general(
-                    message="...genomic similarity to cancer cell lines complete. Summarizing...",
-                )
-                similarity_summary = matchmaker.Report.create_report_dictionary(
-                    similarity_results,
-                    cell_lines_dictionary,
-                )
-                logger.Messages.general(
-                    message="...genomic similarity to cancer cell lines summarized",
-                )
-                logger.Messages.general(
-                    message="Genomic similarity to cancer cell lines complete",
-                    add_line_break=True,
-                )
-            elif cgc_empty:
-                logger.Messages.general(
-                    message="Genomic similarity to cancer cell lines requires Cancer Gene Census database, skipping...",
-                    add_line_break=True,
-                )
-            else:
-                logger.Messages.general(
-                    message="Genomic similarity to cancer cell lines disabled, skipping...",
-                    add_line_break=True,
-                )
+            logger.Messages.general(
+                message="Annotating clinically relevant findings with preclinical efficacy calculations...",
+            )
+            actionable = annotator.PreclinicalEfficacy.annotate(
+                actionable,
+                efficacy_summary,
+                efficacy_dictionary,
+                append_lookup=function_toggle.getboolean(
+                    "include_preclinical_efficacy_in_actionability_report",
+                ),
+            )
+            logger.Messages.general(message="...annotation complete.")
+            logger.Messages.general(
+                message="Calculating preclinical efficacy of clinically relevant relationships complete.",
+                add_line_break=True,
+            )
         else:
             logger.Messages.general(
-                message="Both preclinical efficacy calculations and genomic similarity to cancer cell lines disabled.",
+                "Calculate preclinical efficacy of clinically relevant relationships disabled, skipping...",
                 add_line_break=True,
             )
     else:
@@ -1088,11 +1034,6 @@ def main(patient, inputs, output_folder, config, dbs, dbs_preclinical=None):
         string_id,
         output_folder,
     )
-    output_preclinical_matchmaking = writer.PreclinicalMatchmaking.write(
-        similarity_results,
-        string_id,
-        output_folder,
-    )
 
     logger.Messages.header(label="Generating and writing figures")
     if function_toggle.getboolean("generate_figures"):
@@ -1123,15 +1064,11 @@ def main(patient, inputs, output_folder, config, dbs, dbs_preclinical=None):
             metadata_dictionary,
         )
 
-        include_similarity = function_toggle.getboolean(
-            "include_model_similarity_in_actionability_report",
-        )
         logger.Messages.general(message="Generating report")
         reporter.Reporter.generate_actionability_report(
             actionable=actionable,
             report_dictionary=report_dictionary,
             config=config,
-            similarity=similarity_summary if include_similarity else None,
             output_directory=output_folder,
         )
         logger.Messages.general(
@@ -1273,7 +1210,11 @@ if __name__ == "__main__":
     arg_parser.add_argument(
         "--disable_matchmaking",
         action="store_true",
-        help="Disable matchmaking in report",
+        help=(
+            "Deprecated and ignored; matchmaking was removed. See "
+            "https://github.com/vanallenlab/moalmanac-matchmaking. "
+            "Will be removed in the next major release."
+        ),
     )
     arg_parser.add_argument(
         "--output_directory",
@@ -1320,8 +1261,17 @@ if __name__ == "__main__":
         germline_handle: args.germline_handle,
         mutational_signatures_path: args.mutational_signatures,
         validation_handle: args.validation_handle,
-        disable_matchmaking: args.disable_matchmaking,
     }
+
+    # --disable_matchmaking is accepted for backwards compatibility
+    # (e.g., terra/moalmanac.wdl) and ignored. Remove in the next major release.
+    if args.disable_matchmaking:
+        print(
+            "WARNING: --disable_matchmaking is deprecated and ignored; "
+            "matchmaking has been removed from MOAlmanac. See "
+            "https://github.com/vanallenlab/moalmanac-matchmaking.",
+            file=sys.stderr,
+        )
 
     output_directory = args.output_directory if args.output_directory else os.getcwd()
     try:

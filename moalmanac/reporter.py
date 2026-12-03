@@ -100,7 +100,6 @@ class Reporter:
         actionable,
         report_dictionary,
         config,
-        similarity=None,
         output_directory=None,
     ):
         report = ActionabilityReport()
@@ -126,7 +125,6 @@ class Reporter:
 
         actionable = cls.format_alterations(dataframe=actionable, config=config)
         report.add_alterations(actionable)
-        report.add_similar_profiles(similarity)
 
         app = flask.Flask(__name__, static_folder=None)
         app.config["TESTING"] = True
@@ -200,7 +198,6 @@ class ActionabilityReport:
         self.metadata = {}
         self.versions = {}
         self.alterations = None
-        self.similar_profiles = None
 
     def add_metadata(
         self,
@@ -234,6 +231,3 @@ class ActionabilityReport:
 
     def add_alterations(self, alterations):
         self.alterations = alterations
-
-    def add_similar_profiles(self, similar_profiles):
-        self.similar_profiles = similar_profiles

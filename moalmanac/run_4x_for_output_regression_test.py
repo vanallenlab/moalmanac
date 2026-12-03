@@ -32,7 +32,6 @@ INPUTS_EMPTY = {
     "germline_handle": "",
     "validation_handle": "",
     "mutational_signatures_path": "",
-    "disable_matchmaking": False,
 }
 
 INPUTS_FULL = {
@@ -45,7 +44,6 @@ INPUTS_FULL = {
     "germline_handle": "../example_data/example_patient.capture.germline.maf",
     "validation_handle": "../example_data/example_patient.rna.somatic.snvs.maf",
     "mutational_signatures_path": "../example_data/example_patient.capture.sbs_contributions.txt",
-    "disable_matchmaking": False,
 }
 
 # (name, inputs, function toggle value)

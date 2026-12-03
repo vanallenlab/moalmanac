@@ -117,8 +117,6 @@ jinja2==3.1.6
     #   jupyterlab
     #   jupyterlab-server
     #   nbconvert
-joblib==1.5.3
-    # via scikit-learn
 json5==0.14.0
     # via jupyterlab-server
 jsonpointer==3.1.1
@@ -218,7 +216,6 @@ numpy==2.4.4
     #   matplotlib
     #   moalmanac (pyproject.toml)
     #   pandas
-    #   scikit-learn
     #   scipy
 packaging==26.2
     # via
@@ -322,12 +319,8 @@ rpds-py==0.30.0
     #   referencing
 ruff==0.15.13
     # via moalmanac (pyproject.toml)
-scikit-learn==1.8.0
-    # via moalmanac (pyproject.toml)
 scipy==1.17.1
-    # via
-    #   moalmanac (pyproject.toml)
-    #   scikit-learn
+    # via moalmanac (pyproject.toml)
 send2trash==2.1.0
     # via jupyter-server
 six==1.17.0
@@ -342,8 +335,6 @@ terminado==0.18.1
     # via
     #   jupyter-server
     #   jupyter-server-terminals
-threadpoolctl==3.6.0
-    # via scikit-learn
 tinycss2==1.4.0
     # via bleach
 tornado==6.5.5
