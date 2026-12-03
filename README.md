@@ -17,8 +17,6 @@ Molecular Oncology Almanac is a clinical interpretation algorithm for cancer gen
 
 It is supported by our [underlying manually curated precision oncology knowledge base](https://github.com/vanallenlab/moalmanac).
 
-Profile-to-cell line matchmaking, which compared a patient's molecular profile to cancer cell lines using similarity network fusion, is no longer part of this repository. It is maintained separately at [vanallenlab/moalmanac-matchmaking](https://github.com/vanallenlab/moalmanac-matchmaking). The `--disable_matchmaking` argument is still accepted but ignored, and will be removed in the next major release.
-
 You can view additional documentation, including [descriptions of inputs](docs/description-of-inputs.md) and [outputs](docs/description-of-outputs.md), within the [docs](docs/) folder of this repository.
 
 ## Getting Molecular Oncology Almanac

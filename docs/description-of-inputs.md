@@ -367,7 +367,9 @@ The required fields for this file can be changed from their default expectations
 
 ### Disable matchmaking
 
-`--disable_matchmaking` is deprecated and ignored. Profile-to-cell line matchmaking has been removed from Molecular Oncology Almanac and is now maintained at [vanallenlab/moalmanac-matchmaking](https://github.com/vanallenlab/moalmanac-matchmaking). The argument is still accepted so that existing workflows do not fail, prints a deprecation warning to stderr, and will be removed in the next major release.
+`--disable_matchmaking` is deprecated and ignored. The argument is still accepted so that existing workflows do not fail, prints a deprecation warning to stderr, and will be removed in the next major release.
+
+Profile-to-cell line matchmaking has been removed from Molecular Oncology. The code to run this module is available at [vanallenlab/moalmanac-matchmaking](https://github.com/vanallenlab/moalmanac-matchmaking).
 
 ### Description
 
