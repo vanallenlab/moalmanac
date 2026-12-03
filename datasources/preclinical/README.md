@@ -1,5 +1,5 @@
 # Directly leveraging cancer cell lines for clinical interpretation
-Molecular Oncology Almanac leverages cancer cell lines for clinical interpretation [to test if relationships between molecular features and therapies show efficacy in cancer cell lines](../../../docs/description-of-outputs.md#preclinical-efficacy). Profile-to-cell line matchmaking, previously also performed here, is now maintained at [vanallenlab/moalmanac-matchmaking](https://github.com/vanallenlab/moalmanac-matchmaking).
+Molecular Oncology Almanac leverages cancer cell lines for clinical interpretation [to test if relationships between molecular features and therapies show efficacy in cancer cell lines](../../../docs/description-of-outputs.md#preclinical-efficacy).
 
 The following files must be configured for use with MOAlmanac,
 - `formatted/almanac.gdsc.mappings.json` (14 KB)
