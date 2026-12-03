@@ -43,15 +43,11 @@ COPY moalmanac/*.sh /moalmanac/
 COPY datasources/moalmanac/ /datasources/moalmanac/
 
 COPY datasources/preclinical/README.md /datasources/preclinical/README.md
-COPY datasources/preclinical/generate-dictionary.ipynb /datasources/preclinical/generate-dictionary.ipynb
-COPY datasources/preclinical/cell-lines.pkl /datasources/preclinical/cell-lines.pkl
 COPY datasources/preclinical/formatted/almanac-gdsc-mappings.json /datasources/preclinical/formatted/almanac-gdsc-mappings.json
 COPY datasources/preclinical/formatted/cell-lines.summary.txt /datasources/preclinical/formatted/cell-lines.summary.txt
 COPY datasources/preclinical/annotated/cell-lines.somatic-variants.annotated.txt /datasources/preclinical/annotated/cell-lines.somatic-variants.annotated.txt
 COPY datasources/preclinical/annotated/cell-lines.copy-numbers.annotated.txt  /datasources/preclinical/annotated/cell-lines.copy-numbers.annotated.txt
 COPY datasources/preclinical/annotated/cell-lines.fusions.annotated.txt  /datasources/preclinical/annotated/cell-lines.fusions.annotated.txt
-COPY datasources/preclinical/annotated/cell-lines.fusions.annotated.gene1.txt /datasources/preclinical/annotated/cell-lines.fusions.annotated.gene1.txt
-COPY datasources/preclinical/annotated/cell-lines.fusions.annotated.gene2.txt /datasources/preclinical/annotated/cell-lines.fusions.annotated.gene2.txt
 COPY datasources/preclinical/formatted/sanger.gdsc.txt /datasources/preclinical/formatted/sanger.gdsc.txt
 
 COPY docs/* /docs/

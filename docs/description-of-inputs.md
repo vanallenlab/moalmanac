@@ -371,7 +371,7 @@ The required fields for this file can be changed from their default expectations
 
 ### Disable matchmaking
 
-`--disable_matchmaking` removes patient-to-cell line matchmaking from being included in the actionability report.
+`--disable_matchmaking` is deprecated and ignored. Profile-to-cell line matchmaking has been removed from Molecular Oncology Almanac and is now maintained at [vanallenlab/moalmanac-matchmaking](https://github.com/vanallenlab/moalmanac-matchmaking). The argument is still accepted so that existing workflows do not fail, prints a deprecation warning to stderr, and will be removed in the next major release.
 
 ### Description
 
@@ -383,10 +383,7 @@ The required fields for this file can be changed from their default expectations
 
 ### Preclinical databases
 
-`--preclinical-dbs` expects a file path to the [preclinical-databases.ini](../moalmanac/preclinical-databases.ini) file. This argument and ini file are required to run either module that either:
-
-* Looks at the efficacy of relationships in cancer cell lines
-* Performs genomic similarity to cancer cell lines
+`--preclinical-dbs` expects a file path to the [preclinical-databases.ini](../moalmanac/preclinical-databases.ini) file. This argument and ini file are required to look at the efficacy of relationships in cancer cell lines.
 
 This config file contains a single section `preclinical` that lists the following:
 
@@ -396,10 +393,7 @@ This config file contains a single section `preclinical` that lists the followin
 * `variants` - path within `root` that points to the `annotated/cell-lines.somatic-variants.annotated.txt` datasource file
 * `copynumbers` - path within `root` that points to the `annotated/cell-lines.copy-numbers.annotated.txt` file
 * `fusions` - path within `root` that points to the `annotated/cell-lines.fusions.annotated.txt` datasource file
-* `fusions1` - path within `root` that points to the `annotated/cell-lines.fusions.annotated.gene1.txt` datasource file
-* `fusions2` - path within `root` that points to the `annotated/cell-lines.fusions.annotated.gene2.txt` datasource file
 * `gdsc` - path within `root` that points to the `formatted/sanger.gdsc.txt` datasource file
-* `dictionarey` - path within `root` that points to the `cell-lines.pkl` datasource file
 
 For more information about each datasource, view the [datasources/preclinical/ directory](../datasources/preclinical/README.md)
 

@@ -11,7 +11,6 @@ import features
 import evaluator
 import illustrator
 import investigator
-import matchmaker
 import ontologymapper
 import reporter
 import writer

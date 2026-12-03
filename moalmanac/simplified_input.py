@@ -10,7 +10,6 @@ import features
 import evaluator
 import illustrator
 import investigator
-import matchmaker
 import moalmanac
 import ontologymapper
 import reporter
@@ -27,7 +26,6 @@ called_cn_handle = "called_cn_handle"
 fusion_handle = "fusion_handle"
 germline_handle = "germline_handle"
 validation_handle = "validation_handle"
-disable_matchmaking = "disable_matchmaking"
 
 snv_input = "snv_input"
 indel_input = "indel_input"
@@ -170,46 +168,28 @@ def main(patient, input_file, output_folder, config, dbs, dbs_preclinical=None):
         "calculate_preclinical_efficacy"
     )
 
-    # The input argument --disable_matchmaking will be removed in the next non-backwards compatible release
-    model_similarity_on = TOGGLE_FEATURES.getboolean("calculate_model_similarity")
-    similarity_results = matchmaker.Matchmaker.create_empty_output()
-    similarity_summary = {}
-
-    if preclinical_efficacy_on or model_similarity_on:
+    if preclinical_efficacy_on:
         dbs_preclinical = datasources.Preclinical.import_dbs()
-        cell_lines_dictionary = dbs_preclinical["dictionary"]
-        if preclinical_efficacy_on:
-            plot_preclinical = TOGGLE_FEATURES.getboolean("plot_preclinical_efficacy")
-            efficacy_results = moalmanac.process_preclinical_efficacy(
-                dbs=dbs_preclinical,
-                dataframe=actionable,
-                folder=output_folder,
-                label=string_id,
-                config=config,
-                plot=plot_preclinical,
-            )
-            efficacy_dictionary = efficacy_results[0]
-            efficacy_summary = efficacy_results[1]
+        plot_preclinical = TOGGLE_FEATURES.getboolean("plot_preclinical_efficacy")
+        efficacy_results = moalmanac.process_preclinical_efficacy(
+            dbs=dbs_preclinical,
+            dataframe=actionable,
+            folder=output_folder,
+            label=string_id,
+            config=config,
+            plot=plot_preclinical,
+        )
+        efficacy_dictionary = efficacy_results[0]
+        efficacy_summary = efficacy_results[1]
 
-            actionable = annotator.PreclinicalEfficacy.annotate(
-                actionable,
-                efficacy_summary,
-                efficacy_dictionary,
-                append_lookup=TOGGLE_FEATURES.getboolean(
-                    "include_preclinical_efficacy_in_actionability_report"
-                ),
-            )
-        if model_similarity_on:
-            similarity_results = matchmaker.Matchmaker.compare(
-                dbs=dbs,
-                dbs_preclinical=dbs_preclinical,
-                somatic=evaluated_somatic,
-                case_sample_id=string_id,
-                config=config,
-            )
-            similarity_summary = matchmaker.Report.create_report_dictionary(
-                similarity_results, cell_lines_dictionary
-            )
+        actionable = annotator.PreclinicalEfficacy.annotate(
+            actionable,
+            efficacy_summary,
+            efficacy_dictionary,
+            append_lookup=TOGGLE_FEATURES.getboolean(
+                "include_preclinical_efficacy_in_actionability_report"
+            ),
+        )
 
     writer.Actionable.write(actionable, string_id, output_folder)
     writer.GermlineACMG.write(evaluated_germline, string_id, output_folder)
@@ -223,21 +203,16 @@ def main(patient, input_file, output_folder, config, dbs, dbs_preclinical=None):
     )
     writer.Strategies.write(strategies, string_id, output_folder)
     writer.PreclinicalEfficacy.write(efficacy_summary, string_id, output_folder)
-    writer.PreclinicalMatchmaking.write(similarity_results, string_id, output_folder)
 
     if function_toggle.getboolean("generate_actionability_report"):
         report_dictionary = reporter.Reporter.generate_dictionary(
             evaluated_somatic, metadata_dictionary
         )
 
-        include_similarity = function_toggle.getboolean(
-            "include_model_similarity_in_actionability_report"
-        )
         reporter.Reporter.generate_actionability_report(
             actionable=actionable,
             report_dictionary=report_dictionary,
             config=config,
-            similarity=similarity_summary if include_similarity else None,
             output_directory=output_folder,
         )
 

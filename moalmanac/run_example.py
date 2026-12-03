@@ -30,7 +30,6 @@ input_dictionary_empty = {
     "germline_handle": "",
     "validation_handle": "",
     "mutational_signatures_path": "",
-    "disable_matchmaking": False,
 }
 
 input_dictionary = {
@@ -43,7 +42,6 @@ input_dictionary = {
     "germline_handle": "../example_data/example_patient.capture.germline.maf",
     "validation_handle": "../example_data/example_patient.rna.somatic.snvs.maf",
     "mutational_signatures_path": "../example_data/example_patient.capture.sbs_contributions.txt",
-    "disable_matchmaking": False,
 }
 
 try:

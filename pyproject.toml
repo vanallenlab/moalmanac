@@ -19,7 +19,6 @@ dependencies = [
   "pandas>=3.0",
   "requests>=2.32",
   "ruff>=0.15",
-  "scikit-learn>=1.7",
   "scipy>=1.13",
 ]
 

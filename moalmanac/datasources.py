@@ -408,11 +408,8 @@ class Preclinical:
     variants = "variants"
     cnas = "copy_number_alterations"
     fusions = "fusions"
-    fusions_gene1 = "fusions_gene1"
-    fusions_gene2 = "fusions_gene2"
     gdsc = "gdsc"
     mappings = "mappings"
-    dictionary = "dictionary"
 
     @classmethod
     def create_convert_names_dict(cls, dataframe, map_from, map_to):
@@ -451,19 +448,8 @@ class Preclinical:
             delimiter="\t",
             low_memory=False,
         )
-        fusions1 = Reader.read(
-            paths_dictionary["fusions1"],
-            delimiter="\t",
-            low_memory=False,
-        )
-        fusions2 = Reader.read(
-            paths_dictionary["fusions2"],
-            delimiter="\t",
-            low_memory=False,
-        )
         gdsc = Reader.read(paths_dictionary["gdsc"], delimiter="\t", low_memory=False)
         mappings = Reader.read_json(paths_dictionary["almanac_gdsc_mappings"])
-        dictionary = Reader.read_pickle(paths_dictionary["dictionary"])
 
         ccle_map = cls.create_convert_names_dict(summary, cls.ccle_name, cls.broad)
         sanger_map = cls.create_convert_names_dict(summary, cls.sanger, cls.broad)
@@ -472,8 +458,6 @@ class Preclinical:
         variants.loc[:, cls.model_id] = variants[cls.model_id].replace(ccle_map)
         cnas.loc[:, cls.model_id] = cnas[cls.model_id].replace(ccle_map)
         fusions.loc[:, cls.model_id] = fusions[cls.model_id].replace(sanger_map)
-        fusions1.loc[:, cls.model_id] = fusions1[cls.model_id].replace(sanger_map)
-        fusions2.loc[:, cls.model_id] = fusions2[cls.model_id].replace(sanger_map)
         gdsc.loc[:, cls.model_id] = gdsc[cls.model_id].replace(sanger_map)
         samples = cls.generate_sample_list(summary, cls.use_column, cls.model_id)
 
@@ -484,7 +468,6 @@ class Preclinical:
             cls.fusions: cls.subset_dataframe(fusions, cls.model_id, samples),
             cls.gdsc: cls.subset_dataframe(gdsc, cls.model_id, samples),
             cls.mappings: mappings,
-            cls.dictionary: dictionary,
         }
         dbs[cls.gene] = cls.record_gene_hits(
             dbs[cls.variants],

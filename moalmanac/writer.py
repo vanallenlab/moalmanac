@@ -801,22 +801,6 @@ class PreclinicalEfficacy:
         return df
 
 
-class PreclinicalMatchmaking:
-    output_suffix = "matchmaker.txt"
-
-    @classmethod
-    def write(cls, df, patient_id, folder):
-        output_name = Writer.create_output_name(folder, patient_id, cls.output_suffix)
-        Writer.log_dataframe(
-            label="Genomic similarity to cancer cell lines",
-            filename=output_name,
-            dataframe=df,
-            add_line_break=True,
-        )
-        Writer.export_dataframe(df=df, output_name=output_name)
-        return df
-
-
 class SomaticFiltered:
     sort_columns = [Writer.feature, Writer.feature_type]
     output_columns = [

@@ -77,10 +77,7 @@ class UnitTestSensitivityDictionary(unittest.TestCase):
             "variants": "../datasources/preclinical/annotated/cell-lines.somatic-variants.annotated.txt",
             "copynumbers": "../datasources/preclinical/annotated/cell-lines.copy-numbers.annotated.txt",
             "fusions": "../datasources/preclinical/annotated/cell-lines.fusions.annotated.txt",
-            "fusions1": "../datasources/preclinical/annotated/cell-lines.fusions.annotated.gene1.txt",
-            "fusions2": "../datasources/preclinical/annotated/cell-lines.fusions.annotated.gene2.txt",
             "gdsc": "../datasources/preclinical/formatted/sanger.gdsc.txt",
-            "dictionary": "../datasources/preclinical/cell-lines.pkl",
         }
         dbs = Preclinical.import_dbs(dbs_paths)
         data_dictionary = {
