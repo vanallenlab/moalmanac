@@ -1,8 +1,9 @@
 import operator as op
-import unittest
+import typing
 from pathlib import Path
 
 import pandas as pd
+import pytest
 import scipy.stats as stats
 from annotator import ACMG
 from annotator import Almanac
@@ -16,10 +17,10 @@ from investigator import SensitivityDictionary
 from datasources import Preclinical as datasources_Preclinical
 
 TEST_DIR = Path(__file__).parent
-ROOT = TEST_DIR.parent.parent / "datasources"
+ROOT = TEST_DIR.parent / "datasources"
 
 
-class UnitTestAnnotator(unittest.TestCase):
+class TestAnnotator:
     def test_compare_ids_true_index(self):
         df1 = pd.DataFrame(
             {"chromosome": [1, 2, 3], "reference_allele": ["C", "A", "T"]},
@@ -30,7 +31,7 @@ class UnitTestAnnotator(unittest.TestCase):
         id1 = Annotator.create_id(df1, ["chromosome", "reference_allele"])
         id2 = Annotator.create_id(df2, ["chromosome", "reference_allele"])
         result = Annotator.compare_ids_true_index(id1, id2)
-        self.assertEqual([0, 2], result.tolist())
+        assert result.tolist() == [0, 2]
 
     def test_create_id(self):
         df = pd.DataFrame(
@@ -38,8 +39,8 @@ class UnitTestAnnotator(unittest.TestCase):
         )
         id1 = Annotator.create_id(df, ["chromosome"])
         id2 = Annotator.create_id(df, ["chromosome", "reference_allele"])
-        self.assertEqual(["1", "2", "3"], id1.tolist())
-        self.assertEqual(["1_C", "2_A", "3_T"], id2.tolist())
+        assert id1.tolist() == ["1", "2", "3"]
+        assert id2.tolist() == ["1_C", "2_A", "3_T"]
 
     def test_create_id_series(self):
         df = pd.Series({"gene_name": "TP53", "chromosome": 1, "start_position": 100})
@@ -49,16 +50,16 @@ class UnitTestAnnotator(unittest.TestCase):
         )
         id2 = Annotator.create_id_series(df, ["gene_name"])
         id3 = Annotator.create_id_series(df, ["chromosome"])
-        self.assertEqual("TP53_1_100", id1)
-        self.assertEqual("TP53", id2)
-        self.assertEqual("1", id3)
+        assert id1 == "TP53_1_100"
+        assert id2 == "TP53"
+        assert id3 == "1"
 
     def test_preallocate_bin(self):
         index = [0, 1, 5, 7]
         column_list = "Column"
         series = pd.Series(0, name=column_list, index=index)
         result = Annotator.preallocate_bin(column_list, index)
-        self.assertEqual(True, series.equals(result))
+        assert series.equals(result)
 
     def test_preallocate_empty_columns(self):
         index = [0, 1, 5, 7]
@@ -66,10 +67,10 @@ class UnitTestAnnotator(unittest.TestCase):
         dataframe1 = pd.DataFrame(None, index=index, columns=columns)
         dataframe2 = pd.DataFrame(None, index=index, columns=columns[0:2])
         result = Annotator.preallocate_empty_columns(dataframe2, [columns[2]])
-        self.assertEqual(True, dataframe1.equals(result))
+        assert dataframe1.equals(result)
 
 
-class UnitTestACMG(unittest.TestCase):
+class TestACMG:
     def test_annotate(self):
         gene = ACMG.gene
         bin_name = ACMG.bin_name
@@ -79,17 +80,17 @@ class UnitTestACMG(unittest.TestCase):
 
         annotated = ACMG.annotate(df, dbs)
         expected_result = pd.Series([1, 0, 1, 1, 0], name=bin_name)
-        self.assertEqual(True, annotated[bin_name].equals(expected_result))
+        assert annotated[bin_name].equals(expected_result)
 
 
-class UnitTestAlmanac(unittest.TestCase):
+class TestAlmanac:
     def test_extract_values_from_list_of_dicts(self):
         dict1 = {"A": 0, "B": 1, "C": 2}
         dict2 = {"A": 1, "B": 2, "C": 3}
         list_dicts = [dict1, dict2]
         for key, value in [("A", 1), ("B", 3), ("C", 5)]:
             values = Almanac.extract_values_from_list_of_dicts(key, list_dicts)
-            self.assertEqual(value, sum(values))
+            assert value == sum(values)
 
     def test_select_better_fusion_match(self):
         list_of_dictionaries = [
@@ -99,12 +100,11 @@ class UnitTestAlmanac(unittest.TestCase):
             {"bin": 1, "a": 4},
         ]
         better_match = Almanac.select_better_fusion_match(list_of_dictionaries)
-        self.assertEqual(1, better_match["bin"])
+        assert better_match["bin"] == 1
 
     def test_sort_and_subset_matches(self):
         implication_map = Almanac.implication_map
         publication_date = Almanac.publication_date
-        last_updated = Almanac.last_updated
 
         table = pd.DataFrame(
             [
@@ -141,17 +141,17 @@ class UnitTestAlmanac(unittest.TestCase):
             ],
         )
 
-        # key, value pair in each record is if the index matched to the corresponding record in `table`
+        # Each record maps an index of `table` to whether that row matched
         records1 = pd.Series({0: True, 1: True, 2: True, 3: False, 4: False})
         records2 = pd.Series({0: False, 1: False, 2: False, 3: True, 4: True})
         records3 = pd.Series({0: False, 1: False, 2: False, 3: False, 4: False})
-        self.assertEqual(
-            "c",
-            Almanac.sort_and_subset_matches(table, records1, records2)[0]["label"],
+        assert (
+            Almanac.sort_and_subset_matches(table, records1, records2)[0]["label"]
+            == "c"
         )
-        self.assertEqual(
-            "e",
-            Almanac.sort_and_subset_matches(table, records3, records2)[0]["label"],
+        assert (
+            Almanac.sort_and_subset_matches(table, records3, records2)[0]["label"]
+            == "e"
         )
 
     def test_sort_dictionary_as_dataframe(self):
@@ -195,7 +195,7 @@ class UnitTestAlmanac(unittest.TestCase):
             (answer2, result2),
             (answer3, result3),
         ]:
-            self.assertEqual(answer, result)
+            assert answer == result
 
     def test_subset_dataframe_by_condition(self):
         df = pd.DataFrame({"A": [-1, 0, 1, 2], "B": ["cat", "dog", "car", "dare"]})
@@ -207,7 +207,7 @@ class UnitTestAlmanac(unittest.TestCase):
             ([1, 3], df["B"].str.contains("d")),
             ([1], df["B"].str.match("dog")),
         ]:
-            self.assertEqual(answer, list(df[condition].index))
+            assert answer == list(df[condition].index)
 
     def test_subset_list_of_dictionaries(self):
         list_of_dicts = [
@@ -228,7 +228,7 @@ class UnitTestAlmanac(unittest.TestCase):
             (answer2, result2),
             (answer3, result3),
         ]:
-            self.assertEqual(answer, result)
+            assert answer == result
 
     def test_return_best_evidence_level(self):
         implication_map = Almanac.implication_map
@@ -245,22 +245,10 @@ class UnitTestAlmanac(unittest.TestCase):
             {implication_map: 1},
         ]
         list_of_dicts3 = []
-        self.assertEqual(
-            3,
-            Almanac.return_best_evidence_level(list_of_dicts1, list_of_dicts2),
-        )
-        self.assertEqual(
-            4,
-            Almanac.return_best_evidence_level(list_of_dicts2, list_of_dicts1),
-        )
-        self.assertEqual(
-            3,
-            Almanac.return_best_evidence_level(list_of_dicts1, list_of_dicts3),
-        )
-        self.assertEqual(
-            3,
-            Almanac.return_best_evidence_level(list_of_dicts3, list_of_dicts1),
-        )
+        assert Almanac.return_best_evidence_level(list_of_dicts1, list_of_dicts2) == 3
+        assert Almanac.return_best_evidence_level(list_of_dicts2, list_of_dicts1) == 4
+        assert Almanac.return_best_evidence_level(list_of_dicts1, list_of_dicts3) == 3
+        assert Almanac.return_best_evidence_level(list_of_dicts3, list_of_dicts1) == 3
 
     def test_update_series_with_best_match(self):
         matches = [
@@ -301,7 +289,6 @@ class UnitTestAlmanac(unittest.TestCase):
             },
             {},
         ]
-        somatic_variant = "Somatic Variant"
         series = pd.Series(dtype=object)
 
         for columns in [
@@ -310,45 +297,31 @@ class UnitTestAlmanac(unittest.TestCase):
             Almanac.column_map_prognostic,
         ]:
             series = Almanac.update_series_with_best_match(matches, columns, series)
-            self.assertEqual(
-                "ABL1 p.T315I (Missense)",
-                series.loc[columns["feature_display"]],
+            assert series.loc[columns["feature_display"]] == "ABL1 p.T315I (Missense)"
+            assert (
+                series.loc[columns["oncotree_term"]] == "Chronic Myelogenous Leukemia"
             )
-            self.assertEqual(
-                "Chronic Myelogenous Leukemia",
-                series.loc[columns["oncotree_term"]],
+            assert series.loc[columns["oncotree_code"]] == "CML"
+            assert series.loc[columns["context"]] == ""
+            assert series.loc[columns["predictive_implication"]] == "Preclinical"
+            assert series.loc[columns["predictive_implication_map"]] == 1.0
+            assert series.loc[columns["description"]] == "the quick fox caught the hen"
+            assert series.loc[columns["source_type"]] == "Journal"
+            assert series.loc[columns["citation"]] == "peer reviewed"
+            assert (
+                series.loc[columns["url"]] == "https://doi.org/10.1126/science.1062538"
             )
-            self.assertEqual("CML", series.loc[columns["oncotree_code"]])
-            self.assertEqual("", series.loc[columns["context"]])
-            self.assertEqual(
-                "Preclinical",
-                series.loc[columns["predictive_implication"]],
-            )
-            self.assertEqual(1.0, series.loc[columns["predictive_implication_map"]])
-            self.assertEqual(
-                "the quick fox caught the hen",
-                series.loc[columns["description"]],
-            )
-            self.assertEqual("Journal", series.loc[columns["source_type"]])
-            self.assertEqual("peer reviewed", series.loc[columns["citation"]])
-            self.assertEqual(
-                "https://doi.org/10.1126/science.1062538",
-                series.loc[columns["url"]],
-            )
-            self.assertEqual("10.1126/science.1062538", series.loc[columns["doi"]])
-            self.assertEqual("11423618", series.loc[columns["pmid"]])
-            self.assertEqual("", series.loc[columns["nct"]])
+            assert series.loc[columns["doi"]] == "10.1126/science.1062538"
+            assert series.loc[columns["pmid"]] == "11423618"
+            assert series.loc[columns["nct"]] == ""
 
         for columns in [Almanac.column_map_sensitive, Almanac.column_map_resistance]:
-            self.assertEqual("Imatinib", series.loc[columns["therapy_name"]])
-            self.assertEqual("Targeted therapy", series.loc[columns["therapy_type"]])
-        self.assertEqual(
-            "",
-            series.loc[Almanac.column_map_prognostic[Almanac.prognosis]],
-        )
+            assert series.loc[columns["therapy_name"]] == "Imatinib"
+            assert series.loc[columns["therapy_type"]] == "Targeted therapy"
+        assert series.loc[Almanac.column_map_prognostic[Almanac.prognosis]] == ""
 
 
-class UnitTestExAC(unittest.TestCase):
+class TestExAC:
     def test_append_exac_af(self):
         chr = ExAC.chr
         start = ExAC.start
@@ -385,7 +358,7 @@ class UnitTestExAC(unittest.TestCase):
             ds_columns=[chr, start, ref, alt, af],
             variant_biomarker_types=biomarker_types,
         )
-        self.assertEqual([1, 0, 0, 0], result[af].tolist())
+        assert result[af].tolist() == [1, 0, 0, 0]
 
     def test_annotate_common_af(self):
         exac_common_threshold = 0.001
@@ -393,12 +366,12 @@ class UnitTestExAC(unittest.TestCase):
             [float(exac_common_threshold) - 0.01, float(exac_common_threshold) + 0.01],
         )
         result = ExAC.annotate_common_af(series, threshold=exac_common_threshold)
-        self.assertEqual(0.0, result.loc[0])
-        self.assertEqual(1.0, result.loc[1])
+        assert result.loc[0] == 0.0
+        assert result.loc[1] == 1.0
 
 
-class UnitTestValidation(unittest.TestCase):
-    columns = [
+class TestValidation:
+    columns: typing.ClassVar[list[str]] = [
         "feature",
         "feature_type",
         "alteration_type",
@@ -439,41 +412,41 @@ class UnitTestValidation(unittest.TestCase):
 
     def test_append_validation(self):
         result = OverlapValidation.append_validation(
-            UnitTestValidation.dataframe1,
-            UnitTestValidation.dataframe2,
+            TestValidation.dataframe1,
+            TestValidation.dataframe2,
             biomarker_type="Somatic Variant",
         )
         result = result.fillna("")
-        self.assertEqual(
-            UnitTestValidation.dataframe1["feature"].tolist(),
-            result["feature"].tolist(),
+        assert (
+            TestValidation.dataframe1["feature"].tolist() == result["feature"].tolist()
         )
-        self.assertEqual([0.20, "", 0.66, 0.0], result["validation_tumor_f"].tolist())
-        self.assertEqual(
-            [8.0, "", 29.0, 0.0],
-            result["validation_total_coverage"].tolist(),
-        )
-        self.assertEqual(
-            [0.4103, "", 0.9715, 0.0],
-            result["validation_detection_power"].tolist(),
-        )
+        assert result["validation_tumor_f"].tolist() == [0.20, "", 0.66, 0.0]
+        assert result["validation_total_coverage"].tolist() == [8.0, "", 29.0, 0.0]
+        assert result["validation_detection_power"].tolist() == [
+            0.4103,
+            "",
+            0.9715,
+            0.0,
+        ]
 
     def test_calculate_beta_binomial(self):
-        self.assertAlmostEqual(
-            0.7006851149078945,
-            stats.betabinom.sf(k=3, n=5, a=2.3, b=0.63),
-            places=10,
+        assert (
+            pytest.approx(
+                stats.betabinom.sf(k=3, n=5, a=2.3, b=0.63),
+                abs=1e-10,
+            )
+            == 0.7006851149078945
         )
-        self.assertEqual(0.7007, round(stats.betabinom.sf(k=3, n=5, a=2.3, b=0.63), 4))
+        assert round(stats.betabinom.sf(k=3, n=5, a=2.3, b=0.63), 4) == 0.7007
         series_n = pd.Series([10, 50, 100])
         series_a = pd.Series([5, 25, 50])
         series_b = pd.Series([15, 40, 100])
         solutions = list(
             stats.betabinom.sf(k=3, n=series_n, a=series_a, b=series_b, loc=0),
         )
-        self.assertAlmostEqual(0.25543941316055174, solutions[0], places=10)
-        self.assertAlmostEqual(0.9999749071547652, solutions[1], places=10)
-        self.assertAlmostEqual(0.9999999996130999, solutions[2], places=10)
+        assert pytest.approx(solutions[0], abs=1e-10) == 0.25543941316055174
+        assert pytest.approx(solutions[1], abs=1e-10) == 0.9999749071547652
+        assert pytest.approx(solutions[2], abs=1e-10) == 0.9999999996130999
 
     def test_calculate_validation_detection_power(self):
         tumor_f = pd.Series([0, 0.33, 0.5, 1])
@@ -484,10 +457,10 @@ class UnitTestValidation(unittest.TestCase):
             coverage,
             validation_coverage,
         )
-        self.assertAlmostEqual(0.16176470588235325, result[0], places=10)
-        self.assertAlmostEqual(0.999998846495356, result[1], places=10)
-        self.assertAlmostEqual(0.9999945730050155, result[2], places=10)
-        self.assertAlmostEqual(0.9999999999999977, result[3], places=10)
+        assert pytest.approx(result[0], abs=1e-10) == 0.16176470588235325
+        assert pytest.approx(result[1], abs=1e-10) == 0.999998846495356
+        assert pytest.approx(result[2], abs=1e-10) == 0.9999945730050155
+        assert pytest.approx(result[3], abs=1e-10) == 0.9999999999999977
 
     def test_drop_validation_columns(self):
         columns = [
@@ -500,7 +473,7 @@ class UnitTestValidation(unittest.TestCase):
         solution = pd.Index(["A", "B", "C"])
         dataframe = pd.DataFrame(columns=columns)
         result = OverlapValidation.drop_validation_columns(dataframe)
-        self.assertEqual(True, solution.equals(result.columns))
+        assert solution.equals(result.columns)
 
     def test_get_mutation_index(self):
         dataframe = pd.DataFrame(
@@ -513,11 +486,8 @@ class UnitTestValidation(unittest.TestCase):
             dataframe,
             biomarker_type="Somatic Variant",
         )
-        self.assertEqual(
-            solution[0],
-            dataframe.loc[result[0], OverlapValidation.feature_type],
-        )
-        self.assertEqual(solution_index[0], result[0])
+        assert solution[0] == dataframe.loc[result[0], OverlapValidation.feature_type]
+        assert solution_index[0] == result[0]
 
     def test_merge_data_frames(self):
         dataframe1 = pd.DataFrame(columns=["A", "B", "C", "D"])
@@ -530,36 +500,21 @@ class UnitTestValidation(unittest.TestCase):
         dataframe2["B"] = [1, 4, 5]
         dataframe2["E"] = ["hello", "goodbye", "good day"]
         result = OverlapValidation.merge_data_frames(dataframe1, dataframe2, ["A", "B"])
-        self.assertEqual("hello", result["E"].iloc[0])
-        self.assertTrue(pd.isna(result["E"].iloc[1]))
-        self.assertTrue(pd.isna(result["E"].iloc[2]))
-        self.assertEqual(["A", "B", "C", "D", "E"], result.columns.tolist())
+        assert result["E"].iloc[0] == "hello"
+        assert pd.isna(result["E"].iloc[1])
+        assert pd.isna(result["E"].iloc[2])
+        assert result.columns.tolist() == ["A", "B", "C", "D", "E"]
 
     def test_round_series(self):
         series = pd.Series([0.000000, 0.1111111, 0.66888])
         result = OverlapValidation.round_series(series, 2)
-        self.assertEqual(0.00, result.loc[0])
-        self.assertEqual(0.11, result.loc[1])
-        self.assertEqual(0.67, result.loc[2])
+        assert result.loc[0] == 0.00
+        assert result.loc[1] == 0.11
+        assert result.loc[2] == 0.67
 
 
-class UnitTestPreclinicalEfficacy(unittest.TestCase):
-    data_dictionary = {
-        "feature_type": ["Somatic Variant", "Rearrangement"],
-        "feature": ["BRAF", "COL1A1"],
-        "alteration_type": ["Missense", "Fusion"],
-        "alteration": ["p.V600E", "COL1A1--CITED4"],
-        "feature_display": ["BRAF p.V600E", "COL1A1--CITED4 Fusion"],
-        "sensitive_therapy_name": ["Dabrafenib + Trametinib", "Imatinib"],
-        "preclinical_efficacy_observed": [1, 0],
-    }
-    df1 = pd.DataFrame(data_dictionary, index=[0, 1])
-    data_dictionary = {
-        "feature_display": ["BRAF p.V600E", "BRAF p.V600E", "COL1A1--CITED4"],
-        "tested_subfeatre": ["BRAF", "BRAF Somatic Variant", "COL1A1"],
-        "pvalue_mww": [2.322e-12, 7.627e-17, 0.835],
-    }
-    df2 = pd.DataFrame(data_dictionary, index=[0, 1, 2])
+@pytest.fixture(scope="module")
+def efficacy_dictionary():
     dbs_dictionary = {
         "almanac_gdsc_mappings": ROOT
         / "preclinical"
@@ -590,15 +545,35 @@ class UnitTestPreclinicalEfficacy(unittest.TestCase):
     dbs_preclinical = datasources_Preclinical.import_dbs(dbs_dictionary)
     efficacy_dictionary = SensitivityDictionary.create(
         dbs_preclinical,
-        df1,
+        TestPreclinicalEfficacy.df1,
         config=config,
     )
+    return efficacy_dictionary
 
-    def test_annotate(self):
+
+class TestPreclinicalEfficacy:
+    data_dictionary: typing.ClassVar[dict[str, list]] = {
+        "feature_type": ["Somatic Variant", "Rearrangement"],
+        "feature": ["BRAF", "COL1A1"],
+        "alteration_type": ["Missense", "Fusion"],
+        "alteration": ["p.V600E", "COL1A1--CITED4"],
+        "feature_display": ["BRAF p.V600E", "COL1A1--CITED4 Fusion"],
+        "sensitive_therapy_name": ["Dabrafenib + Trametinib", "Imatinib"],
+        "preclinical_efficacy_observed": [1, 0],
+    }
+    df1 = pd.DataFrame(data_dictionary, index=[0, 1])
+    data_dictionary: typing.ClassVar[dict[str, list]] = {
+        "feature_display": ["BRAF p.V600E", "BRAF p.V600E", "COL1A1--CITED4"],
+        "tested_subfeatre": ["BRAF", "BRAF Somatic Variant", "COL1A1"],
+        "pvalue_mww": [2.322e-12, 7.627e-17, 0.835],
+    }
+    df2 = pd.DataFrame(data_dictionary, index=[0, 1, 2])
+
+    def test_annotate(self, efficacy_dictionary):
         result = PreclinicalEfficacy.annotate(
             actionable=self.df1,
             efficacy=self.df2,
-            dictionary=self.efficacy_dictionary,
+            dictionary=efficacy_dictionary,
         )
 
         result_braf = result.loc[0, "preclinical_efficacy_lookup"][0]
@@ -610,8 +585,8 @@ class UnitTestPreclinicalEfficacy(unittest.TestCase):
                 "pvalue_mww"
             ],
         )
-        self.assertEqual(result_pvalue_index_0, float(self.df2.loc[0, "pvalue_mww"]))
-        self.assertEqual(result_pvalue_index_1, float(self.df2.loc[1, "pvalue_mww"]))
+        assert result_pvalue_index_0 == float(self.df2.loc[0, "pvalue_mww"])
+        assert result_pvalue_index_1 == float(self.df2.loc[1, "pvalue_mww"])
 
     def test_annotate_no_efficacy_results(self):
         actionable = pd.DataFrame(
@@ -631,15 +606,11 @@ class UnitTestPreclinicalEfficacy(unittest.TestCase):
             efficacy=efficacy,
             dictionary={},
         )
-        self.assertTrue(result["preclinical_efficacy_observed"].isna().all())
-        self.assertEqual(result.loc[0, "preclinical_efficacy_lookup"], "")
+        assert result["preclinical_efficacy_observed"].isna().all()
+        assert result.loc[0, "preclinical_efficacy_lookup"] == ""
 
     def test_series_for_significance(self):
         series1 = pd.Series([0, 0.06, pd.NA])
         series2 = pd.Series([0.65, 0.062, pd.NA])
-        self.assertEqual(PreclinicalEfficacy.search_for_significance(series1), 1)
-        self.assertEqual(PreclinicalEfficacy.search_for_significance(series2), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        assert PreclinicalEfficacy.search_for_significance(series1) == 1
+        assert PreclinicalEfficacy.search_for_significance(series2) == 0
