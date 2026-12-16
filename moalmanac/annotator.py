@@ -1962,7 +1962,7 @@ class PreclinicalMatchmaking:
     predictive_implication = COLNAMES[section]["predictive_implication"]
 
     evidence_map = {
-        "FDA-Approved": 5,
+        "Regulatory approval": 5,
         "Guideline": 4,
         "Clinical trial": 3,
         "Clinical evidence": 2,

@@ -68,7 +68,7 @@ feature_types = {
 }
 
 EVIDENCE_MAP = {
-    "FDA-Approved": 5.0,
+    "Regulatory approval": 5.0,
     "Guideline": 4.0,
     "Clinical trial": 3.0,
     "Clinical evidence": 2.0,

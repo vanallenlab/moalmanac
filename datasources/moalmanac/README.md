@@ -22,3 +22,54 @@ Arguments:
 ```
 
 This should be run with this repository's virtual environment enabled.
+
+## Usage: Converting the new (VA-Spec) database for use
+
+moalmanac-db is migrating to a [GA4GH VA-Spec](https://github.com/ga4gh/va-spec) based schema, published as one JSON file per statement in `dereferenced/statements/`. Until the algorithm reads that schema directly, `convert_statements.py` flattens those statements into the legacy `molecular-oncology-almanac.json` format used here.
+
+Arguments:
+
+```
+    --input, -i         <string>    path to moalmanac-db dereferenced/statements/ directory (required)
+    --legacy, -l        <string>    optional older molecular-oncology-almanac.json; its non-deprecated records that are
+                                    not "FDA-Approved" are appended to the output
+    --release, -r       <string>    date of moalmanac-db release, e.g. v.2026-12-16 (required)
+    --version, -v       <string>    database version of the legacy schema, "1.3.0" by default
+    --config, -c        <string>    path to config.ini file, "../../moalmanac/config.ini" by default
+    --agencies, -a      <string>    path to an ini file toggling agencies on or off, "agencies.ini" in this directory by default
+    --output, -o        <string>    output file, "molecular-oncology-almanac.json" by default
+```
+
+Example, run from this directory:
+
+```bash
+python convert_statements.py \
+    --input ../../../db/dereferenced/statements \
+    --legacy ../../tmp/molecular-oncology-almanac.previous.json \
+    --release v.2026-12-16
+```
+
+### Choosing agencies
+
+[`agencies.ini`](agencies.ini) lists each regulatory agency in moalmanac-db under `[agencies]`, keyed by the abbreviation in its agent id (`agent:org:fda` is `fda`). Set an agency to `on` to include its statements or `off` to leave them out. Every agency found in the statements must be listed, so conversion stops with an error when moalmanac-db adds a new agency. Agency toggles only apply to converted statements, not to records appended with `--legacy`.
+
+```ini
+[agencies]
+ema = on
+fda = on
+hc = off
+hpra = on
+hse = off
+```
+
+The legacy format is flat, so information is lost during conversion:
+
+- Only statements with status `Active` are converted.
+- A statement with several biomarkers becomes one record per biomarker.
+- A therapy group becomes one therapy name delimited by `" + "`. Its therapy strategies are joined the same way, and its therapy type is `Combination therapy` when members differ.
+- Biomarkers without a legacy feature type are dropped: protein expression, wild type, homologous recombination deficiency, arm-level copy number, MSI-L, pMMR, translocations without a named gene, and any biomarker required to be absent.
+- Microsatellite instability-high and mismatch repair deficient biomarkers both become `MSI-High`.
+- Statement strength `Approval` becomes the predictive implication `Regulatory approval`, and `source_type` is the approving agency (FDA, EMA, HC, HSE, HPRA).
+- `context`, `nct`, and prognostic fields are left blank.
+
+The script prints counts of converted records and dropped biomarkers.

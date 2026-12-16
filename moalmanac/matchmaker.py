@@ -367,7 +367,7 @@ class AlmanacEvidence(Almanac):
     description = (
         "We sort by agreement based measure (jaccard) by considering somatic variant, copy number, and "
         "rearrangement molecular features catalogued in the Molecular Oncology Almanac that are associated "
-        "either with a FDA approved therapy"
+        "with a regulatory approved therapy"
     )
 
     predictive_implication = "predictive_implication"
@@ -375,7 +375,7 @@ class AlmanacEvidence(Almanac):
     @classmethod
     def calculate(cls, input_dtypes, samples_list):
         almanac = cls.import_dbs(input_dtypes)
-        almanac_subset = cls.subset_almanac_by_evidence(almanac, "FDA-Approved")
+        almanac_subset = cls.subset_almanac_by_evidence(almanac, "Regulatory approval")
         boolean_dataframe = AlmanacFeatures.create_boolean_table(
             input_dtypes, samples_list, almanac_subset
         )
@@ -638,7 +638,7 @@ class SNFTypesCGCwithEvidence(Models):
         "(1) CGC genes that contain a somatic variant, "
         "(2) CGC genes that contain a copy number alteration, "
         "(3) CGC genes that contain a rearrangement, "
-        "(4) Almanac features associated with FDA evidence."
+        "(4) Almanac features associated with regulatory approval evidence."
     )
 
     @classmethod
@@ -655,7 +655,7 @@ class SNFTypesCGCwithEvidence(Models):
 
         almanac_content = almanac["content"]
         almanac_subset = AlmanacEvidence.subset_almanac_by_evidence(
-            almanac_content, "FDA-Approved"
+            almanac_content, "Regulatory approval"
         )
         boolean_dataframe_1 = AlmanacFeatures.create_boolean_table(
             inputs, samples, almanac_subset
