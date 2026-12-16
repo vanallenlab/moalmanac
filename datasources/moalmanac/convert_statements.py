@@ -25,6 +25,11 @@ AGENCIES_SECTION = "agencies"
 DEFAULT_AGENCIES_INI = pathlib.Path(__file__).parent / "agencies.ini"
 LEGACY_APPROVAL_IMPLICATION = "FDA-Approved"
 STATUS_ACTIVE = "Active"
+# Diseases without an OncoTree mapping that the legacy format still gave an
+# oncotree_term, keyed by disease id
+LEGACY_ONCOTREE_TERMS = {
+    "dis:ncit:C132146": {"name": "Any solid tumor", "code": ""},
+}
 
 STRENGTH_TO_IMPLICATION = {
     "Approval": "Regulatory approval",
@@ -423,11 +428,15 @@ def get_extensions(record):
 
 
 def get_oncotree_coding(disease):
-    """Returns the disease's OncoTree coding, or an empty dictionary."""
+    """Returns the disease's OncoTree coding, or an empty dictionary.
+
+    A disease without an OncoTree mapping uses its entry in LEGACY_ONCOTREE_TERMS
+    if it has one, such as "Any solid tumor" for dis:ncit:C132146.
+    """
     for mapping in disease.get("mappings") or []:
         if "oncotree" in mapping["coding"]["system"]:
             return mapping["coding"]
-    return {}
+    return LEGACY_ONCOTREE_TERMS.get(disease.get("id"), {})
 
 
 def get_publication_date(statement, document):
