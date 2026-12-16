@@ -21,7 +21,6 @@ workflow MolecularOncologyAlmanac {
         String ploidy = "Unknown"
         String microsatelliteStatus = "unk"
         Boolean wgd = false
-        Boolean disableMatchmaking = false
 
         Int RAM = 8
         Int SSD = 50
@@ -60,7 +59,6 @@ workflow MolecularOncologyAlmanac {
             ploidy = ploidy,
             microsatelliteStatus = microsatelliteStatus,
             wgd = wgd,
-            disableMatchmaking = disableMatchmaking,
             RAM = RAM,
             SSD = SSD,
             preemptible = preemptible,
@@ -77,7 +75,6 @@ workflow MolecularOncologyAlmanac {
         File inputMetadata = almanacTask.inputMetadata
         File integrated = almanacTask.integrated
         File log = almanacTask.log
-        File matchmaker = almanacTask.matchmaker
         File execution = almanacTask.execution
         File msiVariants = almanacTask.msiVariants
         File mutationalBurden = almanacTask.mutationalBurden
@@ -109,7 +106,6 @@ task almanacTask {
         String ploidy
         String microsatelliteStatus
         Boolean wgd
-        Boolean disableMatchmaking
 
         Int RAM
         Int SSD
@@ -138,11 +134,9 @@ task almanacTask {
         ~{"--purity " + purity} \
         ~{"--ploidy " + ploidy} \
         ~{"--ms_status " + microsatelliteStatus} \
-        ~{if wgd then "--wgd" else ""} \
-        ~{if disableMatchmaking then "--disable_matchmaking" else ""}
+        ~{if wgd then "--wgd" else ""}
 
         touch ~{patientId}.validation_overlap.png
-        touch ~{patientId}.matchmaker.txt
 
         mkdir docs
         cp -r /docs/* docs/
@@ -160,7 +154,6 @@ task almanacTask {
         File inputMetadata = "~{patientId}.input-metadata.txt"
         File integrated = "~{patientId}.integrated.summary.txt"
         File log = "~{patientId}.log"
-        File matchmaker = "~{patientId}.matchmaker.txt"
         File execution = "~{patientId}.moalmanac-execution.json"
         File msiVariants = "~{patientId}.msi_variants.txt"
         File mutationalBurden = "~{patientId}.mutational_burden.txt"

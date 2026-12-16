@@ -88,10 +88,7 @@ class TestSensitivityDictionary:
             "variants": annotated / "cell-lines.somatic-variants.annotated.txt",
             "copynumbers": annotated / "cell-lines.copy-numbers.annotated.txt",
             "fusions": annotated / "cell-lines.fusions.annotated.txt",
-            "fusions1": annotated / "cell-lines.fusions.annotated.gene1.txt",
-            "fusions2": annotated / "cell-lines.fusions.annotated.gene2.txt",
             "gdsc": formatted / "sanger.gdsc.txt",
-            "dictionary": preclinical / "cell-lines.pkl",
         }
         dbs = Preclinical.import_dbs(dbs_paths)
         data_dictionary = {

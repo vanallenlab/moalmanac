@@ -13,7 +13,6 @@ DIRECT_DEPENDENCIES = [
     "numpy",
     "pandas",
     "requests",
-    "scikit-learn",
     "scipy",
 ]
 

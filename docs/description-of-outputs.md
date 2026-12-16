@@ -33,7 +33,6 @@ All outputs will be produced by Molecular Oncology Almanac, though some may not 
   * [MOAlmanac execution json](#moalmanac-execution-json)
   * [Mutational burden](#mutational-burden)
   * [Preclinical efficacy](#preclinical-efficacy)
-  * [Profile-to-cell line matchmaking](#profile-to-cell-line-matchmaking)
   * [Report](#report)
   * [Somatic molecular features](#somatic-molecular-features)
     * [Somatic filtered](#somatic-filtered)
@@ -430,23 +429,13 @@ Therapies listed in [actionable](#actionable) that have been evaluated on cancer
 
 An image is also generated for each relationship evaluated, named "`patient_id`.`feature_display`.`therapy_name`.png"
 
-### Profile-to-cell line matchmaking
-
-Filename suffix: `.matchmaker.txt`
-
-Molecular Oncology Almanac performs profile-to-cell line matchmaking on the provided molecular profile, comparing it to a population of cancer cell lines using the genomic profile. For more information, see the publication's Methods section. This file contains three columns:
-
-* `case` (str) - case profile being compared, the string associated with the given molecular profile (`--patient_id`)
-* `comparison` (str) - the comparison profile being compared to
-* `SNF: FDA & CGC` (float) - results from Similarity Network Fusion in ascending order. Rows higher in this list are more similar to the case profile.
-
 ### Report
 
 Filename suffix: `.report.txt`
 
 The report is a web-based file generated with [Flask](https://flask.palletsprojects.com/en/1.1.x/) and [Frozen-Flask](https://pythonhosted.org/Frozen-Flask/) used to display results from the `.actionable.txt` output. An example report generated from the data found in [/example_data/](/example_data) is available in [/example_output/](/example_output/example.report.html). If you ran Molecular Oncology Almanac _not_ through Terra or with [run_example.py](/moalmanac/run_example.py), you may need move the report to the outputs folder by running `mv build/index.html report.html`.
 
-The report contains three primary sections: profile information, the actionability report, and comparisons to cancer cell lines.
+The report contains two primary sections: profile information and the actionability report.
 
 The profile information contains metadata provided on the studied molecular profile. Specifically the following items are included:
 
@@ -467,8 +456,6 @@ Additional equivalent within a provided ontology or stronger matches from anothe
 For molecular features associated with therapeutic sensitivity that have a therapy evaluated on cancer cell lines, a button `[Preclinical evidence]` will appear below the therapy and rationale which will open a modal to compare the sensitivity to the therapy of interest between mutant and wild type cell lines.
 
 Molecular features which are biologically relevant are listed without clinical association. Molecular features will appear here if the associated gene is catalogued in the Molecular Oncology Almanac but under a different feature type, variants are associated with microsatellite stability, and all present COSMIC v3.4 mutational signatures not associated with a clinical assertion are reported.
-
-The last section of the report, comparison of molecular profile to cancer cell lines, displays results from Molecular Oncology Almanac's patient-to-cell line matchmaking module. **This will not appear in the report if `--disable_matchmaking` is passed as an argument**. The 5 most similar cancer cell lines to the provided profile are listed each listing the cell line name, sensitive therapies from GDSC, and clinically relevant features present. Users can click `[More details]` under each cell line's name for more details about a given cell line: aliases, sensitive therapies, clinically relevant molecular features, all somatic variants, copy number alterations, and fusions occuring in cancer gene census genes, and the 10 most sensitive therapies to the cancer cell line.
 
 ### Somatic molecular features
 

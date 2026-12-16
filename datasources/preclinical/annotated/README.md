@@ -76,38 +76,6 @@ Copy number alterations will be annotated with MOAlmanac, producing an output na
 
 [Return to top](#annotated-inputs)
 
-## Annotated fusions, gene 1
-Fusions are processed twice, once using provided feature partner values for each row and then with the two swapped. For each row, the "strongest" annotations for each row is also output. Annotating fusions based on the default configuration will produce an output named by default as `cell-lines.fusions.annotated.gene1.txt`. Details of the datasource columns (e.g. `cgc_bin`) can be found in the MOAlmanac documentation [description of outputs](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#sorting-somatic-molecular-features).
-
-### Fields
-- `feature`, gene symbol associated with the fusion
-- `partner`, gene symbol associated with the fusion's partner gene
-- `sample_name`, string associated with each sample, molecular profile, or patient
-- `feature_match_1`, 1 if feature is presented in MOAlmanac's gene list and 0 otherwise
-- `feature_match_2`, 1 if feature is a gene associated with a Rearrangement within MOAlmanac and 0 otherwise
-- `feature_match_3`, 1 if feature is a gene associated with a Rearrangement and Fusion within MOAlmanac and 0 otherwise
-- `feature_match_4`, 1 if feature and the fusion partner are both catalogued as a fusion pair within MOAlmanac and 0 otherwise
-- `feature_match`, valued 1-4 and reflects the sum of other feature_match columns, used for faster compute in matchmaking
-- `evidence`, [associated evidence](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#associated-evidence-predictive-implication) with the molecular feature
-
-[Return to top](#annotated-inputs)
-
-## Annotated fusions, gene 2
-Fusions are processed twice, once using provided feature partner values for each row and then with the two swapped. This iteration annotates the fusions after swapping the `feature` and `partner` values. For each row, the "strongest" annotations for each row is also output. Annotating fusions based on the default configuration will produce an output named by default as `cell-lines.fusions.annotated.gene2.txt`. Details of the datasource columns (e.g. `cgc_bin`) can be found in the MOAlmanac documentation [description of outputs](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#sorting-somatic-molecular-features).
-
-### Fields
-- `feature`, gene symbol associated with the fusion (`partner` in the gene1 output)
-- `partner`, gene symbol associated with the fusion's partner gene (`feature` in the gene1 output)
-- `sample_name`, string associated with each sample, molecular profile, or patient
-- `feature_match_1`, 1 if feature is presented in MOAlmanac's gene list and 0 otherwise
-- `feature_match_2`, 1 if feature is a gene associated with a Rearrangement within MOAlmanac and 0 otherwise
-- `feature_match_3`, 1 if feature is a gene associated with a Rearrangement and Fusion within MOAlmanac and 0 otherwise
-- `feature_match_4`, 1 if feature and the fusion partner are both catalogued as a fusion pair within MOAlmanac and 0 otherwise
-- `feature_match`, valued 1-4 and reflects the sum of other feature_match columns, used for faster compute in matchmaking
-- `evidence`, [associated evidence](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#associated-evidence-predictive-implication) with the molecular feature
-
-[Return to top](#annotated-inputs)
-
 ## Annotated fusions
 Fusions are processed twice, once using provided feature partner values for each row and then with the two swapped. For each row, the "strongest" annotations for each row is produced, creating this output named by default as `cell-lines.fusions.annotated.txt`. Details of the datasource columns (e.g. `cgc_bin`) can be found in the MOAlmanac documentation [description of outputs](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#sorting-somatic-molecular-features).
 
@@ -120,7 +88,7 @@ Fusions are processed twice, once using provided feature partner values for each
 - `feature_match_2`, 1 if feature is a gene associated with a Rearrangement within MOAlmanac and 0 otherwise
 - `feature_match_3`, 1 if feature is a gene associated with a Rearrangement and Fusion within MOAlmanac and 0 otherwise
 - `feature_match_4`, 1 if feature and the fusion partner are both catalogued as a fusion pair within MOAlmanac and 0 otherwise
-- `feature_match`, valued 1-4 and reflects the sum of other feature_match columns, used for faster compute in matchmaking
+- `feature_match`, valued 1-4 and reflects the sum of other feature_match columns
 - `evidence`, [associated evidence](https://github.com/vanallenlab/moalmanac/blob/main/docs/description-of-outputs.md#associated-evidence-predictive-implication) with the molecular feature
 
 [Return to top](#annotated-inputs)
