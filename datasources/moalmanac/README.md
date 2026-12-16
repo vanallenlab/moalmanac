@@ -74,7 +74,7 @@ The legacy format is flat, so information is lost during conversion:
 - Biomarkers without a legacy feature type are dropped: protein expression, wild type, homologous recombination deficiency, arm-level copy number, MSI-L, pMMR, translocations without a named gene, and any biomarker required to be absent.
 - Microsatellite instability-high and mismatch repair deficient biomarkers both become `MSI-High`.
 - Statement strength `Approval` becomes the predictive implication `Regulatory approval`, and `source_type` is the approving agency (FDA, EMA, HC, HSE, HPRA).
-- `context`, `nct`, and prognostic fields are left blank.
+- `context`, `nct`, and prognostic fields are left blank. Diseases without an OncoTree mapping have blank `oncotree_term` and `oncotree_code`, except Any solid tumor (`dis:ncit:C132146`), whose `oncotree_term` is `Any solid tumor` as in the legacy format.
 - `publication_date` is the latest date the approving agency changed the indication, taken from the statement's contributions by that agency (for example, `agent:org:fda`). Matches with the same evidence tier are ranked by this date. Statements with no contribution from their agency, currently all Health Canada statements and the FDA Keytruda and Mekinist statements, use the source document's publication date instead.
 
 The script prints counts of converted records and dropped biomarkers.
