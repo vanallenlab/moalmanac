@@ -209,7 +209,7 @@ All catalogued events in Molecular Oncology Almanac are cited and have associate
 
 |Evidence|Description|
 |--------|-----------|
-|FDA-Approved|The Food and Drug Association (FDA) recognizes an association between the alteration and recommended clinical action.|
+|Regulatory approval|A regulatory agency (such as the FDA, EMA, or Health Canada) has approved a therapy for patients with this alteration.|
 |Guideline|This relationship is catalogued as a guideline for standard of care treatment.|
 |Clinical trial|The alteration is or has been used as an eligibility criterion for a clinical trial.|
 |Clinical evidence|The relationship is reported in a clinical study that did not directly involve a clinical trial.|
@@ -445,7 +445,7 @@ The profile information contains metadata provided on the studied molecular prof
 
 The actionability report contains four sections which list variants and features associated with therapeutic sensitivity, therapeutic resistance, prognosis, and biological relevance. This section also features three models, two which describe how the Molecular Oncology Almanac ranks molecular features and another which lists database versions used by the tool. Each molecular feature associated with a clinical assertion will receive its own row in the report along with the following information:
 
-* Associated evidence for the clinical assertion (FDA-Approved, Guideline, Clinical trial, Clinical evidence, Preclinical evidence, Inferential evidence)
+* Associated evidence for the clinical assertion (Regulatory approval, Guideline, Clinical trial, Clinical evidence, Preclinical evidence, Inferential evidence)
 * How closely the molecular feature matches the catalogued molecular feature associated with the clinical assertion (Putatively Actionable, Investigate Actionability)
 * The feature type associated with the molecular feature
 * The molecular feature

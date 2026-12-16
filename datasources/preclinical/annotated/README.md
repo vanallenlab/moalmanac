@@ -7,19 +7,16 @@ Molecular features formatted as described in the `formatted/` folder are to be a
 The `annotate-molecular-features.sh` script utilize these five requirements to annotate molecular features. These scripts have been modified from those in the [paper's Github repository](https://github.com/vanallenlab/moalmanac-paper/tree/main/analyses/preclinical), and furthermore subset to only include molecular features whose gene appears in either MOAlmanac, Cancer Hotspots, or Cancer Gene Census.
 
 ## Usage
-Required arguments:
-```
-    INPUT_SOMATIC       <string>    Path to formatted somatic variants input
-    INPUT_COPY_NUMBER   <string>    Path to formatted copy number alterations input
-    INPUT_FUSION        <string>    Path to formatted fusions input
-```
+Arguments are positional, in the order listed. Each has a default, so the script annotates the cell lines in `../formatted/` when run with none.
 
-Optional arguments:
-```
-    OUTPUT_SOMATIC       <string>    Path to annotated somatic variants output, default: samples.variants.annotated.txt
-    OUTPUT_COPY_NUMBER   <string>    Path to formatted copy number alterations output, default: samples.copy_numbers.annotated.txt
-    OUTPUT_FUSION        <string>    Path to formatted fusions output, default: samples.fusions.annotated.txt
-```
+| Position | Argument | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| 1 | `INPUT_SOMATIC` | path | `../formatted/cell-lines.somatic-variants.txt` | Formatted somatic variants input |
+| 2 | `INPUT_COPY_NUMBER` | path | `../formatted/cell-lines.copy-numbers.txt` | Formatted copy number alterations input |
+| 3 | `INPUT_FUSION` | path | `../formatted/cell-lines.fusions.txt` | Formatted fusions input |
+| 4 | `OUTPUT_SOMATIC` | path | `cell-lines.somatic-variants.annotated.txt` | Annotated somatic variants output |
+| 5 | `OUTPUT_COPY_NUMBER` | path | `cell-lines.copy-numbers.annotated.txt` | Annotated copy number alterations output |
+| 6 | `OUTPUT_FUSION` | path | `cell-lines.fusions.annotated.txt` | Annotated fusions output |
 
 Example:
 ```bash
