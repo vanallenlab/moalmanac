@@ -377,7 +377,7 @@ Profile-to-cell line matchmaking has been removed from Molecular Oncology. The c
 
 ### Output directory
 
-`--output-directory` allows users to specify an output directory to write outputs to, the current working directory will be used if unspecified.
+`--output_directory` allows users to specify an output directory to write outputs to, the current working directory will be used if unspecified.
 
 ### Preclinical databases
 
