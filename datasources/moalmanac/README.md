@@ -14,12 +14,12 @@ This method uses a json-based format of the database, which is built using the [
 
 Arguments:
 
-```
-    --config, -c        <string>    path to config.ini file, "../../config.ini" by default
-    --file, -f          <string>    path to moalmanac-db json file
-    --release, -r       <string>    date of moalmanac-db release, should match the release from moalmanac-db
-    --version, -v       <string>    database version of the moalmanac-db schema
-```
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--config`, `-c` | path | `../../moalmanac/config.ini` | MOAlmanac configuration file |
+| `--file`, `-f` | path | none | moalmanac-db json file |
+| `--release`, `-r` | string | none | Date of the moalmanac-db release, such as `v.2022-12-01`; should match the release from moalmanac-db |
+| `--version`, `-v` | string | none | Database version of the moalmanac-db schema, such as `1.0.0` |
 
 This should be run with this repository's virtual environment enabled.
 
@@ -27,18 +27,22 @@ This should be run with this repository's virtual environment enabled.
 
 moalmanac-db is migrating to a [GA4GH VA-Spec](https://github.com/ga4gh/va-spec) based schema, published as one JSON file per statement in `dereferenced/statements/`. Until the algorithm reads that schema directly, `convert_statements.py` flattens those statements into the legacy `molecular-oncology-almanac.json` format used here.
 
-Arguments:
+Required arguments:
 
-```
-    --input, -i         <string>    path to moalmanac-db dereferenced/statements/ directory (required)
-    --legacy, -l        <string>    optional older molecular-oncology-almanac.json; its non-deprecated records that are
-                                    not "FDA-Approved" are appended to the output
-    --release, -r       <string>    date of moalmanac-db release, e.g. v.2026-12-16 (required)
-    --version, -v       <string>    database version of the legacy schema, "1.3.0" by default
-    --config, -c        <string>    path to config.ini file, "../../moalmanac/config.ini" by default
-    --agencies, -a      <string>    path to an ini file toggling agencies on or off, "agencies.ini" in this directory by default
-    --output, -o        <string>    output file, "molecular-oncology-almanac.json" by default
-```
+| Argument | Type | Description |
+| --- | --- | --- |
+| `--input`, `-i` | path | moalmanac-db `dereferenced/statements/` directory |
+| `--release`, `-r` | string | Date of the moalmanac-db release, such as `v.2026-12-16` |
+
+Optional arguments:
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `--legacy`, `-l` | path | none | Older `molecular-oncology-almanac.json`; its non-deprecated records that are not "FDA-Approved" are appended to the output |
+| `--version`, `-v` | string | `1.3.0` | Database version of the legacy schema |
+| `--config`, `-c` | path | `../../moalmanac/config.ini` | MOAlmanac configuration file |
+| `--agencies`, `-a` | path | `agencies.ini` in this directory | ini file toggling agencies on or off |
+| `--output`, `-o` | path | `molecular-oncology-almanac.json` | Output file |
 
 Example, run from this directory:
 
@@ -71,5 +75,6 @@ The legacy format is flat, so information is lost during conversion:
 - Microsatellite instability-high and mismatch repair deficient biomarkers both become `MSI-High`.
 - Statement strength `Approval` becomes the predictive implication `Regulatory approval`, and `source_type` is the approving agency (FDA, EMA, HC, HSE, HPRA).
 - `context`, `nct`, and prognostic fields are left blank.
+- `publication_date` is the latest date the approving agency changed the indication, taken from the statement's contributions by that agency (for example, `agent:org:fda`). Matches with the same evidence tier are ranked by this date. Statements with no contribution from their agency, currently all Health Canada statements and the FDA Keytruda and Mekinist statements, use the source document's publication date instead.
 
 The script prints counts of converted records and dropped biomarkers.

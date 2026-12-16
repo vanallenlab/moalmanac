@@ -451,7 +451,14 @@ class Almanac:
                 cls.feature_type,
                 feature_type,
             )
-            table = pd.DataFrame(feature_type_records)
+            if feature_type_records:
+                table = pd.DataFrame(feature_type_records)
+            else:
+                # No records of this feature type, so give the empty table every
+                # database column the annotation functions may query
+                table = pd.DataFrame(
+                    columns=list(dict.fromkeys(cls.datasources_colnames.values())),
+                )
             logger.Messages.general(
                 message=f"...records of {feature_type} in the database: {table.shape[0]}",
             )

@@ -270,7 +270,6 @@ def convert_statement(statement, feature_types, dropped):
         raise ValueError(f"Unrecognized strength {strength} in {statement['id']}")
 
     document = select_document(statement)
-    document_extensions = get_extensions(document)
     disease = proposition["conditionQualifier"]
     oncotree = get_oncotree_coding(disease)
     therapies = get_therapies(proposition["objectTherapeutic"])
@@ -293,7 +292,7 @@ def convert_statement(statement, feature_types, dropped):
         "doi": blank(document.get("doi")),
         "pmid": blank(document.get("pmid")),
         "nct": "",
-        "publication_date": blank(document_extensions.get("publication_date")),
+        "publication_date": get_publication_date(statement, document),
         "last_updated": max(
             contribution["date"] for contribution in statement["contributions"]
         ),
@@ -429,6 +428,31 @@ def get_oncotree_coding(disease):
         if "oncotree" in mapping["coding"]["system"]:
             return mapping["coding"]
     return {}
+
+
+def get_publication_date(statement, document):
+    """Returns the date the publishing agency last modified the statement's indication.
+
+    This is the latest date among the statement's contributions from the agency
+    that published the document (for example, agent:org:fda). If the agency has no
+    contributions, the document's publication date is used instead.
+
+    Args:
+        statement (dict): Dereferenced statement.
+        document (dict): The statement's selected source document.
+
+    Returns:
+        str: ISO 8601 date, or "" if neither date is available.
+    """
+    agent_id = get_extensions(document)["agent"]["id"]
+    dates = [
+        contribution["date"]
+        for contribution in statement.get("contributions") or []
+        if contribution["contributor"]["id"] == agent_id and contribution.get("date")
+    ]
+    if dates:
+        return max(dates)
+    return blank(get_extensions(document).get("publication_date"))
 
 
 def get_therapies(therapeutic):
